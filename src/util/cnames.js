@@ -72,8 +72,10 @@ export const parseCNAMEsFile = (content, context = {}) => {
         const hasPathMatch = target.match(/^([^/]+)\/(.+)$/);
         if (!githubIoMatch && hasPathMatch) target = hasPathMatch[1];
 
-        // Convert vercel.app to cname.vercel-dns.com
-        if (target.endsWith('.vercel.app')) target = 'cname.vercel-dns.com';
+        // Convert Vercel domains to cname.vercel-dns.com
+        if (target.endsWith('.vercel.app') || /^[^.]+\.vercel-dns-[^.]+\.com$/i.test(target)) {
+            target = 'cname.vercel-dns.com';
+        }
 
         // Convert netlify.com to netlify.app
         if (target.endsWith('.netlify.com')) target = target.replace(/\.netlify\.com$/, '.netlify.app');
