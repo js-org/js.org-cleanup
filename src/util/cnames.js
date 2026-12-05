@@ -47,7 +47,7 @@ export const parseCNAMEsFile = (content, context = {}) => {
         }
 
         // Subdomains are always lowercase
-        let subdomain = match[1].toLowerCase();
+        let subdomain = match[1].trim().toLowerCase();
 
         // Drop any js.org suffix
         subdomain = subdomain.replace(/\.js\.org$/, '');
