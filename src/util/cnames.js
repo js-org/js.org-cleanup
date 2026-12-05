@@ -47,14 +47,14 @@ export const parseCNAMEsFile = (content, context = {}) => {
         }
 
         // Subdomains are always lowercase
-        let subdomain = match[1].toLowerCase();
+        let subdomain = match[1].trim().toLowerCase();
 
         // Drop any js.org suffix
         subdomain = subdomain.replace(/\.js\.org$/, '');
         if (subdomain.endsWith('.')) subdomain = subdomain.slice(0, -1);
         
-        // Drop trailing slashes
-        let target = match[2].replace(/\/+$/, '');
+        // Trim whitespace before dropping trailing slashes
+        let target = match[2].trim().replace(/\/+$/, '');
 
         // Drop trailing periods
         if (target.endsWith('.')) target = target.slice(0, -1);
