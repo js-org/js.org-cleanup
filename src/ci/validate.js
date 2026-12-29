@@ -43,9 +43,10 @@ export const validateCNAMEsFile = (file, fix) => {
     // Log
     log('\nStarting validateCNAMEsFile process', chalk.cyanBright.bold);
 
-    // Create a context (for GitHub Actions)
+    // Enable validation and include file information for GitHub Actions
     file = resolve(file);
     const context = {
+        validate: true,
         actions: !!process.env.GITHUB_ACTIONS,
         file: process.env.GITHUB_WORKSPACE && file.startsWith(process.env.GITHUB_WORKSPACE)
             ? file.substring(process.env.GITHUB_WORKSPACE.length + 1)

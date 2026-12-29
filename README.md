@@ -21,7 +21,9 @@ created in the root of the repository following `config.example.json`.
 
 If you are using `--validate`, then no config is needed as this operates against a given local file
 path rather than using the GitHub API. This option can also be passed a `--fix` flag after the file
-path to automatically fix any violations.
+path to automatically fix formatting and sorting. A CNAME cannot point to itself (for example,
+`"test": "test.js.org"`). If validation finds a self-reference, it reports the line and leaves
+the file unchanged even with `--fix`. Choose a different target before running the command again.
 
 ### Examples
 

@@ -29,6 +29,7 @@
 
 /**
  * @typedef {Object} cnamesContext
+ * @property {boolean} [validate] - Check entries for self-references during validation
  * @property {boolean} [actions] - If the current context is GitHub Actions
  * @property {string} [file] - The filename for the current context
  */
