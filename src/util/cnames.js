@@ -36,6 +36,7 @@ export const parseCNAMEsFile = (content, context = {}) => {
     // Regex time
     const reg = new RegExp(/^[ \t]*['"]([a-z0-9-_.]*)['"][ \t]*:[ \t]*['"]([^"]*)['"][ \t]*,?[ \t]*(\/\/ *nocf.*)?[ \t]*$/i);
     const cnames = {};
+    let hasErrors = false;
     for (let i = varLine + 1; i < closingLine; i++) {
         const line = lines[i];
         const match = line.match(reg);
@@ -50,7 +51,7 @@ export const parseCNAMEsFile = (content, context = {}) => {
         let subdomain = match[1].trim().toLowerCase();
 
         // Drop any js.org suffix
-        subdomain = subdomain.replace(/\.js\.org$/, '');
+        subdomain = subdomain.replace(/\.js\.org\.?$/, '');
         if (subdomain.endsWith('.')) subdomain = subdomain.slice(0, -1);
         
         // Trim whitespace before dropping trailing slashes
@@ -84,6 +85,18 @@ export const parseCNAMEsFile = (content, context = {}) => {
         const hostnameMatch = target.match(/^([^/]+)(.*)$/);
         if (hostnameMatch) target = `${hostnameMatch[1].toLowerCase()}${hostnameMatch[2]}`;
 
+        // Check each normalized entry before duplicate keys can overwrite it.
+        if (context.validate) {
+            const domain = subdomain ? `${subdomain}.js.org` : 'js.org';
+            if (target === domain || target === `${domain}.`) {
+                const message = `CNAME for '${domain}' cannot point to itself`;
+                log(`  Line ${i + 1}: ${message}`, chalk.redBright);
+                if (context.actions) console.log(`::error file=${context.file},line=${i + 1}::${message}`);
+                hasErrors = true;
+                continue;
+            }
+        }
+
         // Ensure consistent noCF flag
         let noCF = match[3] ? `// noCF${match[3].slice(2).trim().slice(4)}` : undefined;
 
@@ -97,6 +110,11 @@ export const parseCNAMEsFile = (content, context = {}) => {
             target,
             noCF,
         }
+    }
+
+    if (hasErrors) {
+        log('Parsing aborted for parseCNAMEsFile', chalk.redBright.bold);
+        return null;
     }
 
     // Done
